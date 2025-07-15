@@ -6,10 +6,8 @@ import se.citerus.dddsample.domain.shared.DomainEntity;
 import java.util.Objects;
 
 /**
- * A location is our model is stops on a journey, such as cargo
- * origin or destination, or carrier movement endpoints.
- * It is uniquely identified by a UN Locode.
- *
+ * 位置是我们模型中旅程的停靠点，例如货物的起始地或目的地，
+ * 或承运人运输的端点。它由UN位置代码唯一标识。
  */
 @Entity(name = "Location")
 @Table(name = "Location")
@@ -17,32 +15,31 @@ public final class Location implements DomainEntity<Location> {
 
   @Id
   @GeneratedValue(strategy = GenerationType.AUTO)
-  private long id;
+  private long id; // 数据库主键ID
 
   @Column(nullable = false, unique = true, updatable = false)
-  private String unlocode;
+  private String unlocode; // UN位置代码
 
   @Column(nullable = false)
-  private String name;
+  private String name; // 位置名称
 
   /**
-   * Special Location object that marks an unknown location.
+   * 标记未知位置的特殊位置对象。
    */
   public static final Location UNKNOWN = new Location(
-    new UnLocode("XXXXX"), "Unknown location"
-  );
+      new UnLocode("XXXXX"), "Unknown location");
 
   /**
-   * Package-level constructor, visible for test and sample data purposes.
+   * 包级别构造函数，用于测试和示例数据。
    *
-   * @param unLocode UN Locode
-   * @param name     location name
-   * @throws IllegalArgumentException if the UN Locode or name is null
+   * @param unLocode UN位置代码
+   * @param name     位置名称
+   * @throws IllegalArgumentException 如果UN位置代码或名称为null
    */
   public Location(final UnLocode unLocode, final String name) {
     Objects.requireNonNull(unLocode);
     Objects.requireNonNull(name);
-    
+
     this.unlocode = unLocode.idString();
     this.name = name;
   }
@@ -90,7 +87,7 @@ public final class Location implements DomainEntity<Location> {
     if (!(object instanceof Location other)) {
       return false;
     }
-      return sameIdentityAs(other);
+    return sameIdentityAs(other);
   }
 
   @Override

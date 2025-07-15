@@ -15,28 +15,29 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Route specification. Describes where a cargo origin and destination is,
- * and the arrival deadline.
- * 
+ * 路线规格。描述货物的起始地和目的地，以及到达截止时间。
+ * 这是一个值对象，定义了客户对货物运输的需求。
  */
 @Embeddable
 public class RouteSpecification extends AbstractSpecification<Itinerary> implements ValueObject<RouteSpecification> {
 
   @ManyToOne()
   @JoinColumn(name = "spec_origin_id")
-  private Location origin;
+  private Location origin; // 起始地
 
   @ManyToOne()
   @JoinColumn(name = "spec_destination_id")
-  private Location destination;
+  private Location destination; // 目的地
 
   @Column(name = "spec_arrival_deadline", nullable = false)
-  private Instant arrivalDeadline;
+  private Instant arrivalDeadline; // 到达截止时间
 
   /**
-   * @param origin origin location - can't be the same as the destination
-   * @param destination destination location - can't be the same as the origin
-   * @param arrivalDeadline arrival deadline
+   * 构造函数。
+   * 
+   * @param origin          起始地 - 不能与目的地相同
+   * @param destination     目的地 - 不能与起始地相同
+   * @param arrivalDeadline 到达截止时间
    */
   public RouteSpecification(final Location origin, final Location destination, final Instant arrivalDeadline) {
     Objects.requireNonNull(origin, "Origin is required");
@@ -73,24 +74,23 @@ public class RouteSpecification extends AbstractSpecification<Itinerary> impleme
   @Override
   public boolean isSatisfiedBy(final Itinerary itinerary) {
     return itinerary != null &&
-           origin().sameIdentityAs(itinerary.initialDepartureLocation()) &&
-           destination().sameIdentityAs(itinerary.finalArrivalLocation()) &&
-           arrivalDeadline().isAfter(itinerary.finalArrivalDate());
+        origin().sameIdentityAs(itinerary.initialDepartureLocation()) &&
+        destination().sameIdentityAs(itinerary.finalArrivalLocation()) &&
+        arrivalDeadline().isAfter(itinerary.finalArrivalDate());
   }
 
   @Override
   public boolean sameValueAs(final RouteSpecification other) {
-    return other != null && new EqualsBuilder().
-      append(this.origin, other.origin).
-      append(this.destination, other.destination).
-      append(this.arrivalDeadline, other.arrivalDeadline).
-      isEquals();
+    return other != null && new EqualsBuilder().append(this.origin, other.origin)
+        .append(this.destination, other.destination).append(this.arrivalDeadline, other.arrivalDeadline).isEquals();
   }
 
   @Override
   public boolean equals(final Object o) {
-    if (this == o) return true;
-    if (o == null || getClass() != o.getClass()) return false;
+    if (this == o)
+      return true;
+    if (o == null || getClass() != o.getClass())
+      return false;
 
     final RouteSpecification that = (RouteSpecification) o;
 
@@ -99,11 +99,7 @@ public class RouteSpecification extends AbstractSpecification<Itinerary> impleme
 
   @Override
   public int hashCode() {
-    return new HashCodeBuilder().
-      append(this.origin).
-      append(this.destination).
-      append(this.arrivalDeadline).
-      toHashCode();
+    return new HashCodeBuilder().append(this.origin).append(this.destination).append(this.arrivalDeadline).toHashCode();
   }
 
   protected RouteSpecification() {

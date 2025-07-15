@@ -17,35 +17,34 @@ import static se.citerus.dddsample.domain.model.cargo.RoutingStatus.*;
 import static se.citerus.dddsample.domain.model.cargo.TransportStatus.*;
 
 /**
- * The actual transportation of the cargo, as opposed to
- * the customer requirement (RouteSpecification) and the plan (Itinerary). 
- *
+ * 货物的实际运输情况，与客户需求（RouteSpecification）和计划（Itinerary）相对应。
+ * 这是一个值对象，包含货物当前的交付状态、位置、预计到达时间等信息。
  */
 @Embeddable
 public class Delivery implements ValueObject<Delivery> {
 
   @Column
-  private boolean misdirected;
+  private boolean misdirected; // 是否误送
 
   @Column
-  private Instant eta;
+  private Instant eta; // 预计到达时间
 
   @Column(name = "calculated_at")
-  private Instant calculatedAt;
+  private Instant calculatedAt; // 计算时间
 
   @Column(name = "unloaded_at_dest")
-  private boolean isUnloadedAtDestination;
+  private boolean isUnloadedAtDestination; // 是否在目的地卸货
 
   @Enumerated(value = EnumType.STRING)
   @Column(name = "routing_status")
-  private RoutingStatus routingStatus;
+  private RoutingStatus routingStatus; // 路由状态
 
   @Embedded
-  private HandlingActivity nextExpectedActivity;
+  private HandlingActivity nextExpectedActivity; // 下一个预期活动
 
   @Enumerated(value = EnumType.STRING)
   @Column(name = "transport_status")
-  private TransportStatus transportStatus;
+  private TransportStatus transportStatus; // 运输状态
 
   @ManyToOne
   @JoinColumn(name = "current_voyage_id")
@@ -68,7 +67,7 @@ public class Delivery implements ValueObject<Delivery> {
    * but no additional handling of the cargo has been performed.
    *
    * @param routeSpecification route specification
-   * @param itinerary itinerary
+   * @param itinerary          itinerary
    * @return An up to date delivery
    */
   Delivery updateOnRouting(RouteSpecification routeSpecification, Itinerary itinerary) {
@@ -78,15 +77,17 @@ public class Delivery implements ValueObject<Delivery> {
   }
 
   /**
-   * Creates a new delivery snapshot based on the complete handling history of a cargo,
+   * Creates a new delivery snapshot based on the complete handling history of a
+   * cargo,
    * as well as its route specification and itinerary.
    *
    * @param routeSpecification route specification
-   * @param itinerary itinerary
-   * @param handlingHistory delivery history
+   * @param itinerary          itinerary
+   * @param handlingHistory    delivery history
    * @return An up to date delivery.
    */
-  static Delivery derivedFrom(RouteSpecification routeSpecification, Itinerary itinerary, HandlingHistory handlingHistory) {
+  static Delivery derivedFrom(RouteSpecification routeSpecification, Itinerary itinerary,
+      HandlingHistory handlingHistory) {
     Objects.requireNonNull(routeSpecification, "Route specification is required");
     Objects.requireNonNull(handlingHistory, "Delivery history is required");
 
@@ -98,8 +99,8 @@ public class Delivery implements ValueObject<Delivery> {
   /**
    * Internal constructor.
    *
-   * @param lastEvent last event
-   * @param itinerary itinerary
+   * @param lastEvent          last event
+   * @param itinerary          itinerary
    * @param routeSpecification route specification
    */
   public Delivery(HandlingEvent lastEvent, Itinerary itinerary, RouteSpecification routeSpecification) {
@@ -124,24 +125,26 @@ public class Delivery implements ValueObject<Delivery> {
   }
 
   /**
-   * @return Last known location of the cargo, or Location.UNKNOWN if the delivery history is empty.
+   * @return Last known location of the cargo, or Location.UNKNOWN if the delivery
+   *         history is empty.
    */
   public Location lastKnownLocation() {
-      return Objects.requireNonNullElse(lastKnownLocation, Location.UNKNOWN);
+    return Objects.requireNonNullElse(lastKnownLocation, Location.UNKNOWN);
   }
 
   /**
    * @return Current voyage.
    */
   public Voyage currentVoyage() {
-      return Objects.requireNonNullElse(currentVoyage, Voyage.NONE);
+    return Objects.requireNonNullElse(currentVoyage, Voyage.NONE);
   }
 
   /**
    * Check if cargo is misdirected.
    * 
    * <ul>
-   * <li>A cargo is misdirected if it is in a location that's not in the itinerary.
+   * <li>A cargo is misdirected if it is in a location that's not in the
+   * itinerary.
    * <li>A cargo with no itinerary can not be misdirected.
    * <li>A cargo that has received no handling events can not be misdirected.
    * </ul>
@@ -193,9 +196,7 @@ public class Delivery implements ValueObject<Delivery> {
 
   // TODO add currentCarrierMovement (?)
 
-
   // --- Internal calculations below ---
-
 
   private TransportStatus calculateTransportStatus() {
     if (lastEvent == null) {
@@ -249,9 +250,11 @@ public class Delivery implements ValueObject<Delivery> {
   }
 
   private HandlingActivity calculateNextExpectedActivity(RouteSpecification routeSpecification, Itinerary itinerary) {
-    if (!onTrack()) return NO_ACTIVITY;
+    if (!onTrack())
+      return NO_ACTIVITY;
 
-    if (lastEvent == null) return new HandlingActivity(HandlingEvent.Type.RECEIVE, routeSpecification.origin());
+    if (lastEvent == null)
+      return new HandlingActivity(HandlingEvent.Type.RECEIVE, routeSpecification.origin());
 
     switch (lastEvent.type()) {
 
@@ -303,8 +306,8 @@ public class Delivery implements ValueObject<Delivery> {
 
   private boolean calculateUnloadedAtDestination(RouteSpecification routeSpecification) {
     return lastEvent != null &&
-      HandlingEvent.Type.UNLOAD.sameValueAs(lastEvent.type()) &&
-      routeSpecification.destination().sameIdentityAs(lastEvent.location());
+        HandlingEvent.Type.UNLOAD.sameValueAs(lastEvent.type()) &&
+        routeSpecification.destination().sameIdentityAs(lastEvent.location());
   }
 
   private boolean onTrack() {
@@ -313,24 +316,21 @@ public class Delivery implements ValueObject<Delivery> {
 
   @Override
   public boolean sameValueAs(final Delivery other) {
-    return other != null && new EqualsBuilder().
-      append(this.transportStatus, other.transportStatus).
-      append(this.lastKnownLocation, other.lastKnownLocation).
-      append(this.currentVoyage, other.currentVoyage).
-      append(this.misdirected, other.misdirected).
-      append(this.eta, other.eta).
-      append(this.nextExpectedActivity, other.nextExpectedActivity).
-      append(this.isUnloadedAtDestination, other.isUnloadedAtDestination).
-      append(this.routingStatus, other.routingStatus).
-      append(this.calculatedAt, other.calculatedAt).
-      append(this.lastEvent, other.lastEvent).
-      isEquals();
+    return other != null && new EqualsBuilder().append(this.transportStatus, other.transportStatus)
+        .append(this.lastKnownLocation, other.lastKnownLocation).append(this.currentVoyage, other.currentVoyage)
+        .append(this.misdirected, other.misdirected).append(this.eta, other.eta)
+        .append(this.nextExpectedActivity, other.nextExpectedActivity)
+        .append(this.isUnloadedAtDestination, other.isUnloadedAtDestination)
+        .append(this.routingStatus, other.routingStatus).append(this.calculatedAt, other.calculatedAt)
+        .append(this.lastEvent, other.lastEvent).isEquals();
   }
 
   @Override
   public boolean equals(final Object o) {
-    if (this == o) return true;
-    if (o == null || getClass() != o.getClass()) return false;
+    if (this == o)
+      return true;
+    if (o == null || getClass() != o.getClass())
+      return false;
 
     final Delivery other = (Delivery) o;
 
@@ -339,18 +339,9 @@ public class Delivery implements ValueObject<Delivery> {
 
   @Override
   public int hashCode() {
-    return new HashCodeBuilder().
-      append(transportStatus).
-      append(lastKnownLocation).
-      append(currentVoyage).
-      append(misdirected).
-      append(eta).
-      append(nextExpectedActivity).
-      append(isUnloadedAtDestination).
-      append(routingStatus).
-      append(calculatedAt).
-      append(lastEvent).
-      toHashCode();
+    return new HashCodeBuilder().append(transportStatus).append(lastKnownLocation).append(currentVoyage)
+        .append(misdirected).append(eta).append(nextExpectedActivity).append(isUnloadedAtDestination)
+        .append(routingStatus).append(calculatedAt).append(lastEvent).toHashCode();
   }
 
   protected Delivery() {

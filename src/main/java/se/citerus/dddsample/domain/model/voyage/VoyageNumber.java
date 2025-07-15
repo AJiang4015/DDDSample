@@ -5,13 +5,18 @@ import se.citerus.dddsample.domain.shared.ValueObject;
 import java.util.Objects;
 
 /**
- * Identifies a voyage.
- * 
+ * 航程编号。
+ * 用于唯一标识一个特定的航程，这是一个值对象。
  */
 public class VoyageNumber implements ValueObject<VoyageNumber> {
 
-  private String number;
+  private String number; // 航程编号字符串
 
+  /**
+   * 构造函数。
+   *
+   * @param number 航程编号
+   */
   public VoyageNumber(String number) {
     Objects.requireNonNull(number);
     
@@ -44,6 +49,11 @@ public class VoyageNumber implements ValueObject<VoyageNumber> {
     return number;
   }
 
+  /**
+   * 获取航程编号字符串。
+   * 
+   * @return 航程编号字符串
+   */
   public String idString() {
     return number;
   }

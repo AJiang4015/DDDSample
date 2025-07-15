@@ -7,34 +7,38 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
- * United nations location code.
+ * 联合国位置代码（UN/LOCODE）。
+ * 这是一个值对象，用于标识全球贸易和运输中的地理位置。
  * 
+ * 参考：
  * http://www.unece.org/cefact/locode/
  * http://www.unece.org/cefact/locode/DocColumnDescription.htm#LOCODE
  */
 public final class UnLocode implements ValueObject<UnLocode> {
 
-  private String unlocode;
+  private String unlocode; // UN位置代码字符串
 
-  // Country code is exactly two letters.
-  // Location code is usually three letters, but may contain the numbers 2-9 as well
+  // 国家代码恰好是两个字母
+  // 位置代码通常是三个字母，但也可能包含数字2-9
   private static final Pattern VALID_PATTERN = Pattern.compile("[a-zA-Z]{2}[a-zA-Z2-9]{3}");
 
   /**
-   * Constructor.
+   * 构造函数。
    *
-   * @param countryAndLocation Location string.
+   * @param countryAndLocation 国家和位置代码字符串
    */
   public UnLocode(final String countryAndLocation) {
     Objects.requireNonNull(countryAndLocation, "Country and location may not be null");
     Validate.isTrue(VALID_PATTERN.matcher(countryAndLocation).matches(),
-      countryAndLocation + " is not a valid UN/LOCODE (does not match pattern)");
+        countryAndLocation + " is not a valid UN/LOCODE (does not match pattern)");
 
     this.unlocode = countryAndLocation.toUpperCase();
   }
 
   /**
-   * @return country code and location code concatenated, always upper case.
+   * 获取UN位置代码字符串。
+   * 
+   * @return 国家代码和位置代码的连接字符串，始终为大写
    */
   public String idString() {
     return unlocode;
@@ -42,8 +46,10 @@ public final class UnLocode implements ValueObject<UnLocode> {
 
   @Override
   public boolean equals(final Object o) {
-    if (this == o) return true;
-    if (o == null || getClass() != o.getClass()) return false;
+    if (this == o)
+      return true;
+    if (o == null || getClass() != o.getClass())
+      return false;
 
     UnLocode other = (UnLocode) o;
 

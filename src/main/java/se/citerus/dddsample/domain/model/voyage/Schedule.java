@@ -9,15 +9,20 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * A voyage schedule.
- * 
+ * 航程时间表。
+ * 这是一个值对象，包含航程中所有承运人运输的列表。
  */
 public class Schedule implements ValueObject<Schedule> {
 
-  private List<CarrierMovement> carrierMovements = Collections.emptyList();
+  private List<CarrierMovement> carrierMovements = Collections.emptyList(); // 承运人运输列表
 
-  public static final Schedule EMPTY = new Schedule();
+  public static final Schedule EMPTY = new Schedule(); // 空时间表
 
+  /**
+   * 构造函数。
+   * 
+   * @param carrierMovements 承运人运输列表
+   */
   public Schedule(final List<CarrierMovement> carrierMovements) {
     Objects.requireNonNull(carrierMovements);
     Validate.noNullElements(carrierMovements);
@@ -27,7 +32,9 @@ public class Schedule implements ValueObject<Schedule> {
   }
 
   /**
-   * @return Carrier movements.
+   * 获取承运人运输列表。
+   * 
+   * @return 承运人运输的不可变列表
    */
   public List<CarrierMovement> carrierMovements() {
     return Collections.unmodifiableList(carrierMovements);

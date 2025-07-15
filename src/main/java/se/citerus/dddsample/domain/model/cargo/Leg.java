@@ -11,7 +11,8 @@ import se.citerus.dddsample.domain.shared.ValueObject;
 import java.time.Instant;
 
 /**
- * An itinerary consists of one or more legs.
+ * 运输段。行程安排由一个或多个运输段组成。
+ * 每个运输段表示货物在特定航程上从一个位置到另一个位置的运输。
  */
 @Entity(name = "Leg")
 @Table(name = "Leg")
@@ -19,29 +20,38 @@ public class Leg implements ValueObject<Leg> {
 
   @Id
   @GeneratedValue(strategy = GenerationType.AUTO)
-  private long id;
+  private long id; // 数据库主键ID
 
   @ManyToOne
-  @JoinColumn(name="voyage_id")
-  private Voyage voyage;
+  @JoinColumn(name = "voyage_id")
+  private Voyage voyage; // 航程
 
   @ManyToOne
   @JoinColumn(name = "load_location_id")
-  private Location loadLocation;
+  private Location loadLocation; // 装载地点
 
   @Column(name = "load_time")
-  private Instant loadTime;
+  private Instant loadTime; // 装载时间
 
   @ManyToOne
   @JoinColumn(name = "unload_location_id")
-  private Location unloadLocation;
+  private Location unloadLocation; // 卸载地点
 
   @Column(name = "unload_time")
-  private Instant unloadTime;
+  private Instant unloadTime; // 卸载时间
 
+  /**
+   * 构造函数。
+   * 
+   * @param voyage         航程
+   * @param loadLocation   装载地点
+   * @param unloadLocation 卸载地点
+   * @param loadTime       装载时间
+   * @param unloadTime     卸载时间
+   */
   public Leg(Voyage voyage, Location loadLocation, Location unloadLocation, Instant loadTime, Instant unloadTime) {
-    Validate.noNullElements(new Object[] {voyage, loadLocation, unloadLocation, loadTime, unloadTime});
-    
+    Validate.noNullElements(new Object[] { voyage, loadLocation, unloadLocation, loadTime, unloadTime });
+
     this.voyage = voyage;
     this.loadLocation = loadLocation;
     this.unloadLocation = unloadLocation;
@@ -71,19 +81,17 @@ public class Leg implements ValueObject<Leg> {
 
   @Override
   public boolean sameValueAs(final Leg other) {
-    return other != null && new EqualsBuilder().
-      append(this.voyage, other.voyage).
-      append(this.loadLocation, other.loadLocation).
-      append(this.unloadLocation, other.unloadLocation).
-      append(this.loadTime, other.loadTime).
-      append(this.unloadTime, other.unloadTime).
-      isEquals();
+    return other != null && new EqualsBuilder().append(this.voyage, other.voyage)
+        .append(this.loadLocation, other.loadLocation).append(this.unloadLocation, other.unloadLocation)
+        .append(this.loadTime, other.loadTime).append(this.unloadTime, other.unloadTime).isEquals();
   }
 
   @Override
   public boolean equals(final Object o) {
-    if (this == o) return true;
-    if (o == null || getClass() != o.getClass()) return false;
+    if (this == o)
+      return true;
+    if (o == null || getClass() != o.getClass())
+      return false;
 
     Leg leg = (Leg) o;
 
@@ -92,13 +100,8 @@ public class Leg implements ValueObject<Leg> {
 
   @Override
   public int hashCode() {
-    return new HashCodeBuilder().
-      append(voyage).
-      append(loadLocation).
-      append(unloadLocation).
-      append(loadTime).
-      append(unloadTime).
-      toHashCode();
+    return new HashCodeBuilder().append(voyage).append(loadLocation).append(unloadLocation).append(loadTime)
+        .append(unloadTime).toHashCode();
   }
 
   protected Leg() {

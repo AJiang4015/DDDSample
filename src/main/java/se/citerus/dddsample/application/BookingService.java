@@ -8,39 +8,42 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * Cargo booking service.
+ * 货物预订服务接口。
+ * 定义了货物预订、路线规划和路线分配的核心业务操作。
  */
 public interface BookingService {
 
   /**
-   * Registers a new cargo in the tracking system, not yet routed.
+   * 在跟踪系统中注册新货物，尚未路由。
    *
-   * @param origin      cargo origin
-   * @param destination cargo destination
-   * @param arrivalDeadline arrival deadline
-   * @return Cargo tracking id
+   * @param origin          货物起始地
+   * @param destination     货物目的地
+   * @param arrivalDeadline 到达截止时间
+   * @return 货物跟踪ID
    */
   TrackingId bookNewCargo(UnLocode origin, UnLocode destination, Instant arrivalDeadline);
 
   /**
-   * Requests a list of itineraries describing possible routes for this cargo.
+   * 请求描述此货物可能路线的行程安排列表。
    *
-   * @param trackingId cargo tracking id
-   * @return A list of possible itineraries for this cargo
+   * @param trackingId 货物跟踪ID
+   * @return 此货物的可能行程安排列表
    */
   List<Itinerary> requestPossibleRoutesForCargo(TrackingId trackingId);
 
   /**
-   * @param itinerary itinerary describing the selected route
-   * @param trackingId cargo tracking id
+   * 将货物分配给选定的路线。
+   * 
+   * @param itinerary  描述所选路线的行程安排
+   * @param trackingId 货物跟踪ID
    */
   void assignCargoToRoute(Itinerary itinerary, TrackingId trackingId);
 
   /**
-   * Changes the destination of a cargo.
+   * 更改货物的目的地。
    *
-   * @param trackingId cargo tracking id
-   * @param unLocode UN locode of new destination
+   * @param trackingId 货物跟踪ID
+   * @param unLocode   新目的地的UN位置代码
    */
   void changeDestination(TrackingId trackingId, UnLocode unLocode);
 

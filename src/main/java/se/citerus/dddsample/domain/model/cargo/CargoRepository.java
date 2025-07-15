@@ -2,32 +2,36 @@ package se.citerus.dddsample.domain.model.cargo;
 
 import java.util.List;
 
+/**
+ * 货物仓储接口。
+ * 定义了货物聚合的持久化操作，遵循DDD中的仓储模式。
+ */
 public interface CargoRepository {
 
   /**
-   * Finds a cargo using given id.
+   * 使用给定的ID查找货物。
    *
-   * @param trackingId Id
-   * @return Cargo if found, else {@code null}
+   * @param trackingId 跟踪ID
+   * @return 如果找到则返回货物，否则返回{@code null}
    */
   Cargo find(TrackingId trackingId);
 
   /**
-   * Finds all cargo.
+   * 查找所有货物。
    *
-   * @return All cargo.
+   * @return 所有货物列表
    */
   List<Cargo> getAll();
 
   /**
-   * Saves given cargo.
+   * 保存给定的货物。
    *
-   * @param cargo cargo to save
+   * @param cargo 要保存的货物
    */
   void store(Cargo cargo);
 
   /**
-   * @return A unique, generated tracking Id.
+   * @return 唯一生成的跟踪ID
    */
   TrackingId nextTrackingId();
 

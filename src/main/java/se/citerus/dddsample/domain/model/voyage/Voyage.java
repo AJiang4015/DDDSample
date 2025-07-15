@@ -10,7 +10,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * A Voyage.
+ * 航程。
+ * 表示承运人的一次运输航程，包含航程编号和时间表。
  */
 @Entity(name = "Voyage")
 @Table(name = "Voyage")
@@ -18,24 +19,30 @@ public class Voyage implements DomainEntity<Voyage> {
 
   @Id
   @GeneratedValue(strategy = GenerationType.AUTO)
-  private long id;
+  private long id; // 数据库主键ID
 
   @Column(name = "voyage_number", unique = true)
-  private String voyageNumber;
+  private String voyageNumber; // 航程编号
 
   @OneToMany(cascade = CascadeType.ALL)
   @JoinColumn(name = "voyage_id")
-  private List<CarrierMovement> carrierMovements;
+  private List<CarrierMovement> carrierMovements; // 承运人运输列表
 
   protected Voyage() {
-    // Needed by Hibernate
+    // Hibernate需要的无参构造函数
   }
 
-  // Null object pattern
+  // 空对象模式
   @Transient
   public static final Voyage NONE = new Voyage(new VoyageNumber(""), Schedule.EMPTY);
 
-    public Voyage(final VoyageNumber voyageNumber, final Schedule schedule) {
+  /**
+   * 构造函数。
+   * 
+   * @param voyageNumber 航程编号
+   * @param schedule     时间表
+   */
+  public Voyage(final VoyageNumber voyageNumber, final Schedule schedule) {
     Objects.requireNonNull(voyageNumber, "Voyage number is required");
     Objects.requireNonNull(schedule, "Schedule is required");
 
@@ -44,14 +51,18 @@ public class Voyage implements DomainEntity<Voyage> {
   }
 
   /**
-   * @return Voyage number.
+   * 获取航程编号。
+   * 
+   * @return 航程编号
    */
   public VoyageNumber voyageNumber() {
     return new VoyageNumber(voyageNumber);
   }
 
   /**
-   * @return Schedule.
+   * 获取时间表。
+   * 
+   * @return 时间表
    */
   public Schedule schedule() {
     return new Schedule(carrierMovements);
@@ -64,9 +75,12 @@ public class Voyage implements DomainEntity<Voyage> {
 
   @Override
   public boolean equals(Object o) {
-    if (this == o) return true;
-    if (o == null) return false;
-    if (!(o instanceof Voyage)) return false;
+    if (this == o)
+      return true;
+    if (o == null)
+      return false;
+    if (!(o instanceof Voyage))
+      return false;
 
     final Voyage that = (Voyage) o;
 
@@ -82,8 +96,6 @@ public class Voyage implements DomainEntity<Voyage> {
   public String toString() {
     return "Voyage " + voyageNumber;
   }
-
-
 
   /**
    * Builder pattern is used for incremental construction

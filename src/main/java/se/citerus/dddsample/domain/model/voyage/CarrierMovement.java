@@ -9,9 +9,9 @@ import se.citerus.dddsample.domain.shared.ValueObject;
 
 import java.time.Instant;
 
-
 /**
- * A carrier movement is a vessel voyage from one location to another.
+ * 承运人运输。表示船只从一个位置到另一个位置的航行。
+ * 这是一个值对象，包含出发地、到达地以及相应的时间信息。
  */
 @Entity(name = "CarrierMovement")
 @Table(name = "CarrierMovement")
@@ -19,43 +19,42 @@ public final class CarrierMovement implements ValueObject<CarrierMovement> {
 
   @Id
   @GeneratedValue(strategy = GenerationType.AUTO)
-  private long id;
+  private long id; // 数据库主键ID
 
   @ManyToOne(fetch = FetchType.EAGER)
   @JoinColumn(name = "arrival_location_id", nullable = false)
-  private Location arrivalLocation;
+  private Location arrivalLocation; // 到达地
 
   @ManyToOne(fetch = FetchType.EAGER)
   @JoinColumn(name = "departure_location_id", nullable = false)
-  private Location departureLocation;
+  private Location departureLocation; // 出发地
 
   @Column(name = "arrival_time", nullable = false)
-  private Instant arrivalTime;
+  private Instant arrivalTime; // 到达时间
 
   @Column(name = "departure_time", nullable = false)
-  private Instant departureTime;
+  private Instant departureTime; // 出发时间
 
-  // Null object pattern 
+  // 空对象模式
   public static final CarrierMovement NONE = new CarrierMovement(
-    Location.UNKNOWN, Location.UNKNOWN,
-    Instant.ofEpochMilli(0), Instant.ofEpochMilli(0)
-  );
+      Location.UNKNOWN, Location.UNKNOWN,
+      Instant.ofEpochMilli(0), Instant.ofEpochMilli(0));
 
   /**
-   * Constructor.
+   * 构造函数。
    *
-   * @param departureLocation location of departure
-   * @param arrivalLocation location of arrival
-   * @param departureTime time of departure
-   * @param arrivalTime time of arrival
+   * @param departureLocation 出发地
+   * @param arrivalLocation   到达地
+   * @param departureTime     出发时间
+   * @param arrivalTime       到达时间
    */
   // TODO make package local
   public CarrierMovement(Location departureLocation,
-                         Location arrivalLocation,
-                         Instant departureTime,
-                         Instant arrivalTime) {
-    //noinspection ObviousNullCheck
-    Validate.noNullElements(new Object[]{departureLocation, arrivalLocation, departureTime, arrivalTime});
+      Location arrivalLocation,
+      Instant departureTime,
+      Instant arrivalTime) {
+    // noinspection ObviousNullCheck
+    Validate.noNullElements(new Object[] { departureLocation, arrivalLocation, departureTime, arrivalTime });
     this.departureTime = departureTime;
     this.arrivalTime = arrivalTime;
     this.departureLocation = departureLocation;
@@ -63,21 +62,27 @@ public final class CarrierMovement implements ValueObject<CarrierMovement> {
   }
 
   /**
-   * @return Departure location.
+   * 获取出发地。
+   * 
+   * @return 出发地
    */
   public Location departureLocation() {
     return departureLocation;
   }
 
   /**
-   * @return Arrival location.
+   * 获取到达地。
+   * 
+   * @return 到达地
    */
   public Location arrivalLocation() {
     return arrivalLocation;
   }
 
   /**
-   * @return Time of departure.
+   * 获取出发时间。
+   * 
+   * @return 出发时间
    */
   public Instant departureTime() {
     return departureTime;
@@ -92,8 +97,10 @@ public final class CarrierMovement implements ValueObject<CarrierMovement> {
 
   @Override
   public boolean equals(final Object o) {
-    if (this == o) return true;
-    if (o == null || getClass() != o.getClass()) return false;
+    if (this == o)
+      return true;
+    if (o == null || getClass() != o.getClass())
+      return false;
 
     final CarrierMovement that = (CarrierMovement) o;
 
@@ -102,22 +109,15 @@ public final class CarrierMovement implements ValueObject<CarrierMovement> {
 
   @Override
   public int hashCode() {
-    return new HashCodeBuilder().
-      append(this.departureLocation).
-      append(this.departureTime).
-      append(this.arrivalLocation).
-      append(this.arrivalTime).
-      toHashCode();
+    return new HashCodeBuilder().append(this.departureLocation).append(this.departureTime).append(this.arrivalLocation)
+        .append(this.arrivalTime).toHashCode();
   }
 
   @Override
   public boolean sameValueAs(CarrierMovement other) {
-    return other != null && new EqualsBuilder().
-      append(this.departureLocation, other.departureLocation).
-      append(this.departureTime, other.departureTime).
-      append(this.arrivalLocation, other.arrivalLocation).
-      append(this.arrivalTime, other.arrivalTime).
-      isEquals();
+    return other != null && new EqualsBuilder().append(this.departureLocation, other.departureLocation)
+        .append(this.departureTime, other.departureTime).append(this.arrivalLocation, other.arrivalLocation)
+        .append(this.arrivalTime, other.arrivalTime).isEquals();
   }
 
   CarrierMovement() {

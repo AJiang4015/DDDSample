@@ -7,14 +7,20 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * The handling history of a cargo.
+ * 货物的处理历史。
+ * 这是一个值对象，包含货物的所有处理事件记录。
  */
 public class HandlingHistory implements ValueObject<HandlingHistory> {
 
-    private final List<HandlingEvent> handlingEvents;
+    private final List<HandlingEvent> handlingEvents; // 处理事件列表
 
-    public static final HandlingHistory EMPTY = new HandlingHistory(Collections.<HandlingEvent>emptyList());
+    public static final HandlingHistory EMPTY = new HandlingHistory(Collections.<HandlingEvent>emptyList()); // 空处理历史
 
+    /**
+     * 构造函数。
+     * 
+     * @param handlingEvents 处理事件集合
+     */
     public HandlingHistory(Collection<HandlingEvent> handlingEvents) {
         Objects.requireNonNull(handlingEvents, "Handling events are required");
 
@@ -22,18 +28,21 @@ public class HandlingHistory implements ValueObject<HandlingHistory> {
     }
 
     /**
-     * @return A distinct list (no duplicate registrations) of handling events, ordered by completion time.
+     * 获取按完成时间排序的不重复处理事件列表。
+     * 
+     * @return 按完成时间排序的不重复处理事件列表
      */
     public List<HandlingEvent> distinctEventsByCompletionTime() {
         final List<HandlingEvent> ordered = new ArrayList<>(
-                new HashSet<>(handlingEvents)
-        );
+                new HashSet<>(handlingEvents));
         ordered.sort(BY_COMPLETION_TIME_COMPARATOR);
         return Collections.unmodifiableList(ordered);
     }
 
     /**
-     * @return Most recently completed event, or null if the delivery history is empty.
+     * 获取最近完成的处理事件。
+     * 
+     * @return 最近完成的处理事件，如果处理历史为空则返回null
      */
     public HandlingEvent mostRecentlyCompletedEvent() {
         final List<HandlingEvent> distinctEvents = distinctEventsByCompletionTime();
@@ -45,9 +54,10 @@ public class HandlingHistory implements ValueObject<HandlingHistory> {
     }
 
     /**
-     * Filters handling history events to remove events for unrelated cargo.
-     * @param trackingId the trackingId of the cargo to filter events for.
-     * @return A new handling history with events matching the supplied tracking id.
+     * 过滤处理历史事件，移除与指定货物无关的事件。
+     * 
+     * @param trackingId 要过滤事件的货物跟踪ID
+     * @return 包含匹配指定跟踪ID事件的新处理历史
      */
     public HandlingHistory filterOnCargo(TrackingId trackingId) {
         List<HandlingEvent> events = handlingEvents.stream()
@@ -63,8 +73,10 @@ public class HandlingHistory implements ValueObject<HandlingHistory> {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
 
         final HandlingHistory other = (HandlingHistory) o;
         return sameValueAs(other);
@@ -75,7 +87,7 @@ public class HandlingHistory implements ValueObject<HandlingHistory> {
         return handlingEvents.hashCode();
     }
 
-    private static final Comparator<HandlingEvent> BY_COMPLETION_TIME_COMPARATOR =
-            Comparator.comparing(HandlingEvent::completionTime);
+    private static final Comparator<HandlingEvent> BY_COMPLETION_TIME_COMPARATOR = Comparator
+            .comparing(HandlingEvent::completionTime);
 
 }

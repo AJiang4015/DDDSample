@@ -11,21 +11,21 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * An itinerary.
- *
+ * 行程安排。
+ * 这是一个值对象，表示货物运输的具体计划，由一系列运输段（Leg）组成。
  */
 public class Itinerary implements ValueObject<Itinerary> {
 
-  private List<Leg> legs = Collections.emptyList();
+  private List<Leg> legs = Collections.emptyList(); // 运输段列表
 
-  static final Itinerary EMPTY_ITINERARY = new Itinerary();
+  static final Itinerary EMPTY_ITINERARY = new Itinerary(); // 空行程安排
 
-  private static final Instant END_OF_DAYS = Instant.MAX;
+  private static final Instant END_OF_DAYS = Instant.MAX; // 时间结束标记
 
   /**
-   * Constructor.
+   * 构造函数。
    *
-   * @param legs List of legs for this itinerary.
+   * @param legs 此行程安排的运输段列表
    */
   public Itinerary(final List<Leg> legs) {
     Validate.notEmpty(legs);
@@ -35,17 +35,19 @@ public class Itinerary implements ValueObject<Itinerary> {
   }
 
   /**
-   * @return the legs of this itinerary, as an <b>immutable</b> list.
+   * 获取此行程安排的运输段列表。
+   * 
+   * @return 运输段的<b>不可变</b>列表
    */
   public List<Leg> legs() {
     return new ArrayList<>(legs); // Note: due to JPA requirements, the returned list must be modifiable.
   }
 
   /**
-   * Test if the given handling event is expected when executing this itinerary.
+   * 测试在执行此行程安排时是否期望给定的处理事件。
    *
-   * @param event Event to test.
-   * @return <code>true</code> if the event is expected
+   * @param event 要测试的事件
+   * @return 如果期望该事件则返回<code>true</code>
    */
   public boolean isExpected(final HandlingEvent event) {
     if (legs.isEmpty()) {
@@ -53,13 +55,13 @@ public class Itinerary implements ValueObject<Itinerary> {
     }
 
     if (event.type() == HandlingEvent.Type.RECEIVE) {
-      //Check that the first leg's origin is the event's location
+      // Check that the first leg's origin is the event's location
       final Leg leg = legs.get(0);
       return (leg.loadLocation().equals(event.location()));
     }
 
     if (event.type() == HandlingEvent.Type.LOAD) {
-      //Check that the there is one leg with same load location and voyage
+      // Check that the there is one leg with same load location and voyage
       for (Leg leg : legs) {
         if (leg.loadLocation().sameIdentityAs(event.location()) &&
             leg.voyage().sameIdentityAs(event.voyage()))
@@ -69,7 +71,7 @@ public class Itinerary implements ValueObject<Itinerary> {
     }
 
     if (event.type() == HandlingEvent.Type.UNLOAD) {
-      //Check that the there is one leg with same unload location and voyage
+      // Check that the there is one leg with same unload location and voyage
       for (Leg leg : legs) {
         if (leg.unloadLocation().equals(event.location()) &&
             leg.voyage().equals(event.voyage()))
@@ -79,12 +81,12 @@ public class Itinerary implements ValueObject<Itinerary> {
     }
 
     if (event.type() == HandlingEvent.Type.CLAIM) {
-      //Check that the last leg's destination is from the event's location
+      // Check that the last leg's destination is from the event's location
       final Leg leg = lastLeg();
       return (leg.unloadLocation().equals(event.location()));
     }
 
-    //HandlingEvent.Type.CUSTOMS;
+    // HandlingEvent.Type.CUSTOMS;
     return true;
   }
 
@@ -92,11 +94,11 @@ public class Itinerary implements ValueObject<Itinerary> {
    * @return The initial departure location.
    */
   Location initialDepartureLocation() {
-     if (legs.isEmpty()) {
-       return Location.UNKNOWN;
-     } else {
-       return legs.get(0).loadLocation();
-     }
+    if (legs.isEmpty()) {
+      return Location.UNKNOWN;
+    } else {
+      return legs.get(0).loadLocation();
+    }
   }
 
   /**
@@ -136,7 +138,8 @@ public class Itinerary implements ValueObject<Itinerary> {
 
   /**
    * @param other itinerary to compare
-   * @return <code>true</code> if the legs in this and the other itinerary are all equal.
+   * @return <code>true</code> if the legs in this and the other itinerary are all
+   *         equal.
    */
   @Override
   public boolean sameValueAs(final Itinerary other) {
@@ -145,8 +148,10 @@ public class Itinerary implements ValueObject<Itinerary> {
 
   @Override
   public boolean equals(final Object o) {
-    if (this == o) return true;
-    if (o == null || getClass() != o.getClass()) return false;
+    if (this == o)
+      return true;
+    if (o == null || getClass() != o.getClass())
+      return false;
 
     final Itinerary itinerary = (Itinerary) o;
 
